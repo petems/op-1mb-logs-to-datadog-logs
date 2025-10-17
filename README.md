@@ -4,6 +4,8 @@
 
 A sandbox/lab repo for seeing how Vector can reduce take a log with a size above 1MB, transform the data and reduce it's size and then send it to the Datadog logs API.
 
+**⚠️ Work In Progress**: This repository is being migrated from Vector to Datadog Observability Pipelines with AWS Terraform deployment. See [Migration Plan](#future-migration-to-observability-pipelines) below.
+
 ## Why?
 
 A customer had a usecase where they wanted to send logs that contained a large complex XML dump that contained over 1MB of information.
@@ -143,3 +145,119 @@ $ envchain vector_datadog ENV bash curl_logs.sh
   }
 ]
 ```
+
+## Future: Migration to Observability Pipelines
+
+### Overview
+
+This repository will be migrated from the current Docker Compose + Vector setup to a production-ready deployment using:
+- **Datadog Observability Pipelines** (OP) - Enterprise version of Vector with managed support
+- **AWS Infrastructure** - EC2-based deployment with VPC, security groups, and IAM roles
+- **Terraform** - Infrastructure as Code for repeatable deployments
+- **SSM Parameter Store** - Secure secret management for API keys
+
+### Proposed Architecture
+
+**Current State (Vector + Docker Compose)**
+```
+Killgrave Mock Server → Vector (Docker) → Datadog Logs API
+                         ↓
+                    Console (stdout)
+```
+
+**Future State (Observability Pipelines + AWS)**
+```
+                        ┌──────────────────┐
+                        │   AWS VPC        │
+                        │                  │
+    ┌──────────────┐    │  ┌────────────┐ │    ┌──────────────┐
+    │  Killgrave   │───▶│  │ OP Worker  │─┼───▶│  Datadog     │
+    │  (EC2/ECS)   │    │  │  (EC2)     │ │    │  Logs API    │
+    └──────────────┘    │  └────────────┘ │    └──────────────┘
+                        │        │         │
+                        │        ▼         │
+                        │  ┌────────────┐ │
+                        │  │ CloudWatch │ │
+                        │  │   Logs     │ │
+                        │  └────────────┘ │
+                        └──────────────────┘
+                               ▲
+                               │
+                        ┌──────────────┐
+                        │  Terraform   │
+                        │  (IaC)       │
+                        └──────────────┘
+```
+
+### Key Benefits
+
+✅ **Enterprise Support**: Datadog-backed support for Observability Pipelines
+✅ **Infrastructure as Code**: Full Terraform management for repeatability
+✅ **Centralized Management**: Datadog UI for pipeline monitoring
+✅ **Production-Ready**: VPC isolation, IAM roles, secure secret storage
+✅ **Scalability**: Easy horizontal scaling with multiple OP workers
+✅ **Monitoring**: Built-in metrics for pipeline health and throughput
+
+### Migration Phases
+
+1. **Phase 1: Local Validation** (1-2 days)
+   - Run OP Worker locally via Docker
+   - Validate VRL transform compatibility
+   - Compare Vector vs OP output
+
+2. **Phase 2: AWS Infrastructure** (2-3 days)
+   - Terraform modules for VPC, security groups, IAM
+   - EC2 instance provisioning
+   - SSM Parameter Store setup
+
+3. **Phase 3: OP Worker Deployment** (2-3 days)
+   - User data scripts for OP installation
+   - Configuration templating
+   - Health check validation
+
+4. **Phase 4: Killgrave Deployment** (1-2 days)
+   - Deploy mock server to AWS (EC2 or ECS)
+   - Private networking configuration
+   - End-to-end validation
+
+5. **Phase 5: Datadog Terraform Config** (1 day)
+   - Logs index configuration
+   - Pipeline health monitors
+   - Dashboard setup
+
+6. **Phase 6: Documentation** (1 day)
+   - Architecture diagrams
+   - Runbook and troubleshooting guide
+   - Cost analysis
+
+### Detailed Specification
+
+For the complete technical specification, architecture decisions, and implementation details, see:
+**[spec/VECTOR_TO_OP_CONVERSION_SPEC.md](spec/VECTOR_TO_OP_CONVERSION_SPEC.md)**
+
+The spec includes:
+- Detailed AWS resource definitions (VPC, EC2, IAM, Security Groups)
+- Complete OP Worker YAML configuration
+- Terraform module structure and examples
+- Cost estimates (~$43/month)
+- Pros/cons analysis
+- Troubleshooting guide
+- Environment variable reference
+
+### Timeline
+
+**Status**: Planning phase
+**Target Start**: TBD
+**Estimated Duration**: 7-12 days (depending on scope)
+
+### Questions/Decisions Needed
+
+- [ ] AWS account and region selection
+- [ ] Terraform state backend setup (S3 + DynamoDB recommended)
+- [ ] Killgrave deployment strategy (keep local vs. deploy to AWS)
+- [ ] Environment strategy (dev/staging/prod)
+- [ ] Monitoring and alerting requirements
+
+---
+
+**Note**: The current Vector-based Docker Compose setup will remain functional during the migration and can serve as a reference implementation.
