@@ -1,8 +1,8 @@
-# vector-1mb-logs-to-datadog-logs
+# op-1mb-logs-to-datadog-logs
 
 ## What is this?
 
-A sandbox/lab repo for seeing how Vector can reduce take a log with a size above 1MB, transform the data and reduce it's size and then send it to the Datadog logs API.
+A sandbox/lab repo for seeing how Vector and Observability Pipelines can reduce take a log with a size above 1MB, transform the data and reduce it's size and then send it to the Datadog logs API.
 
 **⚠️ Work In Progress**: This repository is being migrated from Vector to Datadog Observability Pipelines with AWS Terraform deployment. See [Migration Plan](#future-migration-to-observability-pipelines) below.
 
